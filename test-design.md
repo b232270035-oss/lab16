@@ -1,44 +1,73 @@
-# Лаб 16 — Тест дизайны хүснэгт (Хэсэг 1)
+# Тасалбарын үнэ · Тестийн дизайн
 
-Тест БИЧИХЭЭС ӨМНӨ энэ хүснэгтийг бөглө. Спецификаци — TicketPricing.java-гийн Javadoc.
+Хүлээгдэх үнийг TicketPricing-ийн Javadoc дахь дүрмээр төгрөгөөр тооцов. IAE нь IllegalArgumentException.
 
-## 1. Equivalence partitioning — ангиуд
+## 1. Эквивалент ангиуд (EP)
 
-basePrice(age)-ийн оролтын огторгуйг ангиудад хуваа (эхний хоёрыг жишээ болгож бөглөв):
+| ID | Оролт | Муж | Үр дүн |
+|---|---|---|---|
+| E1 | Нас | < 0 | IAE |
+| E2 | Бага нас | 0–5 | 0 |
+| E3 | Хүүхэд | 6–17 | 5000 |
+| E4 | Том хүн | 18–64 | 10000 |
+| E5 | Ахмад | 65–120 | 4000 |
+| E6 | Нас | > 120 | IAE |
+| F1 | weekend | false | Суурь үнэ хэвээр |
+| F2 | weekend | true | Суурь үнэ × 120 / 100 |
+| F3 | groupSize | < 1 | IAE |
+| F4 | groupSize | 1–9 | Хөнгөлөлтгүй |
+| F5 | groupSize | ≥ 10 | Өдрийн үнийг × 85 / 100 |
 
-| № | Анги | Муж | Хүлээгдэх үр дүн |
-|---|------|-----|------------------|
-| E1 | Хүчингүй доод | age < 0 | IllegalArgumentException |
-| E2 | Багачууд | 0 <= age <= 5 | 0 |
-| E3 | ... | ... | ... |
-| E4 | ... | ... | ... |
-| E5 | ... | ... | ... |
-| E6 | ... | ... | ... |
+## 2. Зааг утгууд (BVA)
 
-finalPrice-ийн нэмэлт хэмжигдэхүүнүүд (weekend, groupSize) мөн адил:
+| Зааг | Оролтууд | Шалгах өөрчлөлт |
+|---|---|---|
+| −1 / 0 | −2, −1, 0, 1 | Зөвшөөрөх хамгийн бага нас |
+| 5 / 6 | 4, 5, 6, 7 | Үнэгүйгээс 5000 |
+| 17 / 18 | 16, 17, 18, 19 | 5000-аас 10000 |
+| 64 / 65 | 63, 64, 65, 66 | 10000-аас 4000 |
+| 120 / 121 | 119, 120, 121, 122 | Зөвшөөрөх хамгийн их нас |
+| Бүлэг 0 / 1 | −1, 0, 1, 2 | Нэг хүнээс эхэлж зөвшөөрнө |
+| Бүлэг 9 / 10 | 8, 9, 10, 11 | 10 дахь хүнээс 15% хасна |
 
-| № | Анги | Муж/утга | Хүлээгдэх нөлөө |
-|---|------|----------|-----------------|
-| F1 | ... | ... | ... |
+## 3. JUnit төлөвлөгөө
 
-## 2. Boundary value analysis — зааг утгууд
+Эхний 8 тестийг хадгална. Доорх мөр бүр параметртэй тестийн нэг дуудлага.
 
-Анги бүрийн ЗААГ ба түүний хоёр талын утгуудыг жагсаа (жишээ: E1/E2-ийн зааг = -1, 0):
-
-| Зааг | Тестлэх утгууд | Яагаад |
-|------|----------------|--------|
-| -1 / 0 | -1, 0 | Хүчингүй/багачуудын зааг |
-| ... | ... | ... |
-
-## 3. Тестийн төлөвлөгөө
-
-Мөр бүр нэг JUnit тест болно:
-
-| ID | Дуудлага | Хүлээгдэх үр дүн | EP/BVA эх |
-|----|----------|------------------|-----------|
-| T1 | basePrice(-1) | IllegalArgumentException | E1 |
-| T2 | basePrice(0) | 0 | E2 зааг |
-| ... | ... | ... | ... |
-
-АНХААР: хүлээгдэх үр дүнг СПЕЦИФИКАЦИАС тооц — кодоос БИШ!
-Код спецификациас зөрвөл тест улаан гарна — энэ бол алдаа олдлоо гэсэн үг (Лаб 14-ийн сургамж).
+| Тест | Нас | weekend | groupSize | Хүлээх утга |
+|---|---:|---|---:|---:|
+| invalidAge | -2 | — | — | IAE |
+| invalidAge | -1 | — | — | IAE |
+| invalidAge | 121 | — | — | IAE |
+| invalidAge | 122 | — | — | IAE |
+| basePriceAtBoundaries | 0 | — | — | 0 |
+| basePriceAtBoundaries | 1 | — | — | 0 |
+| basePriceAtBoundaries | 4 | — | — | 0 |
+| basePriceAtBoundaries | 5 | — | — | 0 |
+| basePriceAtBoundaries | 6 | — | — | 5000 |
+| basePriceAtBoundaries | 7 | — | — | 5000 |
+| basePriceAtBoundaries | 16 | — | — | 5000 |
+| basePriceAtBoundaries | 17 | — | — | 5000 |
+| basePriceAtBoundaries | 18 | — | — | 10000 |
+| basePriceAtBoundaries | 19 | — | — | 10000 |
+| basePriceAtBoundaries | 63 | — | — | 10000 |
+| basePriceAtBoundaries | 64 | — | — | 10000 |
+| basePriceAtBoundaries | 65 | — | — | 4000 |
+| basePriceAtBoundaries | 66 | — | — | 4000 |
+| basePriceAtBoundaries | 119 | — | — | 4000 |
+| basePriceAtBoundaries | 120 | — | — | 4000 |
+| invalidGroup | 30 | false | -1 | IAE |
+| invalidGroup | 30 | false | 0 | IAE |
+| finalPriceByGroup | 30 | false | 1 | 10000 |
+| finalPriceByGroup | 30 | false | 2 | 10000 |
+| finalPriceByGroup | 30 | false | 8 | 10000 |
+| finalPriceByGroup | 30 | false | 9 | 10000 |
+| finalPriceByGroup | 30 | false | 10 | 8500 |
+| finalPriceByGroup | 30 | false | 11 | 8500 |
+| finalPriceByGroup | 30 | true | 1 | 12000 |
+| finalPriceByGroup | 30 | true | 9 | 12000 |
+| finalPriceByGroup | 30 | true | 10 | 10200 |
+| finalPriceByGroup | 30 | true | 11 | 10200 |
+| finalPriceByGroup | 5 | true | 10 | 0 |
+| finalPriceByGroup | 6 | true | 10 | 5100 |
+| finalPriceByGroup | 65 | true | 10 | 4080 |
